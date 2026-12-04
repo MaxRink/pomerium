@@ -135,6 +135,11 @@ func runReporter(
 	client pb.RegistryClient,
 	services []*pb.Service,
 ) {
+	// The context comes from the configuration update that started the
+	// reporter. Its span has already ended, so do not parent the periodic
+	// reports on it.
+	ctx = oteltrace.ContextWithSpanContext(ctx, oteltrace.SpanContext{})
+
 	backoff := backoff.NewExponentialBackOff()
 	backoff.MaxElapsedTime = 0
 
